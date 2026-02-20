@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GARO Engineer Camp — AIと一緒にアプリを作ろう</title>
+  <meta name="description" content="完全無料の6週間エンジニア育成キャンプ。Claude Codeを使ったバイブコーディングで、未経験からアプリ開発を学ぶ。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #04070d;
+      --bg-card: #0a1020;
+      --bg-card-hover: #0f1830;
+      --surface: #111a2e;
+      --border: rgba(56, 189, 248, 0.12);
+      --border-strong: rgba(56, 189, 248, 0.3);
+      --text-primary: #e8edf5;
+      --text-secondary: #8494ad;
+      --text-muted: #4a5d78;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-purple: #a78bfa;
+      --accent-pink: #f472b6;
+      --gradient-main: linear-gradient(135deg, #38bdf8, #3b82f6, #a78bfa);
+      --gradient-warm: linear-gradient(135deg, #f472b6, #a78bfa, #38bdf8);
+      --gradient-subtle: linear-gradient(180deg, rgba(56,189,248,0.06) 0%, transparent 60%);
+      --font-jp: 'Zen Kaku Gothic New', sans-serif;
+      --font-en: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-jp);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.8;
+    }
+
+    /* ========== UTILITY ========== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: var(--font-en);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 900;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 600px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-header .section-subtitle {
+      margin: 0 auto;
+    }
+
+    .gradient-text {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ========== ANIMATIONS ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes grain {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-5%, -10%); }
+      20% { transform: translate(-15%, 5%); }
+      30% { transform: translate(7%, -25%); }
+      40% { transform: translate(-5%, 25%); }
+      50% { transform: translate(-15%, 10%); }
+      60% { transform: translate(15%, 0%); }
+      70% { transform: translate(0%, 15%); }
+      80% { transform: translate(3%, 35%); }
+      90% { transform: translate(-10%, 10%); }
+    }
+
+    /* ========== NOISE OVERLAY ========== */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      animation: grain 8s steps(10) infinite;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 16px 0;
+      transition: all 0.4s ease;
+    }
+
+    .header.scrolled {
+      background: rgba(4, 7, 13, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .logo {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--gradient-main);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--bg-deep);
+    }
+
+    .header-cta {
+      font-family: var(--font-jp);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 24px;
+      background: var(--gradient-main);
+      color: var(--bg-deep);
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .header-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.3);
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, rgba(59,130,246,0.04) 40%, transparent 70%);
+      animation: pulse-glow 6s ease-in-out infinite;
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -10%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 60%);
+      animation: pulse-glow 8s ease-in-out infinite 2s;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+    }
+
+    .hero-content {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-family: var(--font-en);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-cyan);
+      margin-bottom: 32px;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 7vw, 72px);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .hero-title-en {
+      font-family: var(--font-en);
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .hero-desc {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 16px;
+      line-height: 1.9;
+    }
+
+    .hero-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 40px;
+    }
+
+    .hero-free-label {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 48px;
+      background: var(--gradient-main);
+      color: var(--bg-deep);
+      font-family: var(--font-jp);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary .arrow {
+      transition: transform 0.3s ease;
+    }
+
+    .btn-primary:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    .hero-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-family: var(--font-en);
+      font-size: 36px;
+      font-weight: 800;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .hero-stat-value span {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .hero-stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ========== TERMINAL DEMO ========== */
+    .terminal-section {
+      padding: 0 0 120px;
+      position: relative;
+    }
+
+    .terminal-section::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 400px;
+      background: var(--gradient-subtle);
+      pointer-events: none;
+    }
+
+    .terminal {
+      background: #0d1117;
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 720px;
+      margin: 0 auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 60px rgba(56,189,248,0.05);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .terminal-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot.red { background: #ff5f57; }
+    .terminal-dot.yellow { background: #febc2e; }
+    .terminal-dot.green { background: #28c840; }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .terminal-line {
+      opacity: 0;
+      animation: terminalFadeIn 0.5s ease forwards;
+    }
+
+    .terminal-line.visible { opacity: 1; }
+
+    @keyframes terminalFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .terminal-prompt {
+      color: var(--accent-cyan);
+    }
+
+    .terminal-command {
+      color: #e8edf5;
+    }
+
+    .terminal-comment {
+      color: #4a5d78;
+    }
+
+    .terminal-output {
+      color: #28c840;
+    }
+
+    .terminal-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--accent-cyan);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+
+    /* ========== WHAT IS VIBE CODING ========== */
+    .vibe-section {
+      background: linear-gradient(180deg, transparent 0%, rgba(56,189,248,0.02) 50%, transparent 100%);
+    }
+
+    .vibe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .vibe-card {
+      padding: 36px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .vibe-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+    }
+
+    .vibe-card-bad {
+      opacity: 0.5;
+    }
+
+    .vibe-card-bad::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(239,68,68,0.03) 0%, transparent 60%);
+    }
+
+    .vibe-card-good::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(56,189,248,0.03) 0%, transparent 60%);
+    }
+
+    .vibe-card-icon {
+      font-size: 40px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .vibe-card-label {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .vibe-card-bad .vibe-card-label { color: #ef4444; }
+    .vibe-card-good .vibe-card-label { color: var(--accent-cyan); }
+
+    .vibe-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .vibe-card-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .vibe-card-code {
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    /* ========== OUTCOMES ========== */
+    .outcomes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .outcome-card {
+      padding: 40px 32px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .outcome-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .outcome-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-main);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .outcome-card:hover::before { opacity: 1; }
+
+    .outcome-number {
+      font-family: var(--font-en);
+      font-size: 64px;
+      font-weight: 900;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+
+    .outcome-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .outcome-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ========== CURRICULUM ========== */
+    .curriculum-section {
+      background: linear-gradient(180deg, transparent 0%, rgba(167,139,250,0.02) 50%, transparent 100%);
+    }
+
+    .curriculum-timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .curriculum-timeline::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple), var(--accent-pink));
+      opacity: 0.3;
+    }
+
+    .curriculum-item {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .curriculum-marker {
+      flex-shrink: 0;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .curriculum-item:nth-child(1) .curriculum-marker { background: rgba(56,189,248,0.15); color: var(--accent-cyan); border: 1px solid rgba(56,189,248,0.3); }
+    .curriculum-item:nth-child(2) .curriculum-marker { background: rgba(59,130,246,0.15); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.3); }
+    .curriculum-item:nth-child(3) .curriculum-marker { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+    .curriculum-item:nth-child(4) .curriculum-marker { background: rgba(167,139,250,0.15); color: var(--accent-purple); border: 1px solid rgba(167,139,250,0.3); }
+    .curriculum-item:nth-child(5) .curriculum-marker { background: rgba(217,70,239,0.15); color: #d946ef; border: 1px solid rgba(217,70,239,0.3); }
+    .curriculum-item:nth-child(6) .curriculum-marker { background: rgba(244,114,182,0.15); color: var(--accent-pink); border: 1px solid rgba(244,114,182,0.3); }
+
+    .curriculum-body {
+      flex: 1;
+      padding: 28px 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.4s ease;
+    }
+
+    .curriculum-item:hover .curriculum-body {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .curriculum-week {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .curriculum-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .curriculum-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .curriculum-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .curriculum-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      color: var(--text-secondary);
+    }
+
+    /* ========== EVENT FLOW ========== */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      position: relative;
+    }
+
+    .flow-grid::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: var(--gradient-main);
+      opacity: 0.15;
+      transform: translateY(-50%);
+    }
+
+    .flow-card {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s ease;
+    }
+
+    .flow-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .flow-step {
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 16px;
+    }
+
+    .flow-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .flow-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .flow-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ========== TARGET ========== */
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .target-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .target-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .target-check {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .target-text {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    /* ========== OVERVIEW ========== */
+    .overview-table {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .overview-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .overview-row:last-child { border-bottom: none; }
+
+    .overview-label {
+      padding: 20px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.03);
+      display: flex;
+      align-items: center;
+    }
+
+    .overview-value {
+      padding: 20px 24px;
+      font-size: 15px;
+      line-height: 1.7;
+      display: flex;
+      align-items: center;
+    }
+
+    .overview-value strong {
+      color: var(--accent-cyan);
+    }
+
+    /* ========== SKILLS ========== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .skill-card {
+      text-align: center;
+      padding: 32px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.4s ease;
+    }
+
+    .skill-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .skill-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .skill-name {
+      font-family: var(--font-en);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .skill-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ========== FAQ ========== */
+    .faq-list {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-jp);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .faq-question:hover { color: var(--accent-cyan); }
+
+    .faq-toggle {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--accent-cyan);
+      transition: transform 0.3s ease;
+      margin-left: 16px;
+    }
+
+    .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding-bottom: 24px;
+    }
+
+    .faq-answer-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.9;
+      padding-left: 0;
+    }
+
+    /* ========== CTA SECTION ========== */
+    .cta-section {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(56,189,248,0.06) 0%, transparent 60%);
+    }
+
+    .cta-box {
+      position: relative;
+      z-index: 1;
+      padding: 80px 40px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .cta-title {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .cta-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+
+    .cta-deadline {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ========== MID CTA ========== */
+    .mid-cta {
+      text-align: center;
+      padding: 80px 0;
+      position: relative;
+    }
+
+    .mid-cta-text {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+
+    /* ========== SELECTION FLOW ========== */
+    .selection-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      max-width: 800px;
+      margin: 0 auto 64px;
+      flex-wrap: wrap;
+    }
+
+    .selection-step {
+      text-align: center;
+      padding: 24px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 140px;
+      flex: 1;
+      transition: all 0.3s ease;
+    }
+
+    .selection-step:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .selection-step-num {
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    .selection-step-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .selection-step-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .selection-arrow {
+      font-size: 20px;
+      color: var(--accent-cyan);
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+
+    /* ========== PERKS ========== */
+    .perks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto 48px;
+    }
+
+    .perk-card {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .perk-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .perk-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .perk-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ========== NOTES BOX ========== */
+    .notes-box {
+      max-width: 700px;
+      margin: 0 auto 48px;
+      padding: 32px;
+      background: rgba(56, 189, 248, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .notes-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .notes-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .notes-list li {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: '※';
+      position: absolute;
+      left: 0;
+      color: var(--text-muted);
+    }
+
+    /* ========== RECRUITMENT ========== */
+    .recruit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .recruit-card {
+      padding: 36px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .recruit-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .recruit-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .recruit-card-student::before {
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+    }
+
+    .recruit-card-pro::before {
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+    }
+
+    .recruit-badge {
+      display: inline-block;
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+
+    .recruit-card-student .recruit-badge {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .recruit-card-pro .recruit-badge {
+      background: rgba(167, 139, 250, 0.1);
+      color: var(--accent-purple);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .recruit-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+
+    .recruit-detail {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .recruit-detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      min-width: 56px;
+    }
+
+    .recruit-detail-value {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .recruit-detail-value strong {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .recruit-card-student .recruit-detail-value strong { color: var(--accent-cyan); }
+    .recruit-card-pro .recruit-detail-value strong { color: var(--accent-purple); }
+
+    .recruit-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 14px 32px;
+      font-family: var(--font-jp);
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .recruit-card-student .recruit-cta {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: var(--bg-deep);
+    }
+
+    .recruit-card-pro .recruit-cta {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      color: var(--bg-deep);
+    }
+
+    .recruit-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.25);
+    }
+
+    /* ========== DUAL CTA ========== */
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-student {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    }
+
+    .btn-pro {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .section { padding: 80px 0; }
+
+      .hero-stats {
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .vibe-grid,
+      .outcomes-grid,
+      .target-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flow-grid::before { display: none; }
+
+      .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .overview-row {
+        grid-template-columns: 1fr;
+      }
+
+      .overview-label {
+        padding: 16px 24px 4px;
+        font-size: 13px;
+      }
+
+      .overview-value {
+        padding: 4px 24px 16px;
+      }
+
+      .curriculum-item {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .curriculum-timeline::before { display: none; }
+
+      .curriculum-marker {
+        width: 48px;
+        height: 48px;
+        font-size: 10px;
+      }
+
+      .cta-box { padding: 48px 24px; }
+
+      .selection-flow {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .selection-arrow {
+        transform: rotate(90deg);
+        padding: 4px 0;
+      }
+
+      .selection-step { min-width: 100%; }
+
+      .perks-grid { grid-template-columns: 1fr; }
+
+      .recruit-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 16px; }
+      .flow-grid { grid-template-columns: 1fr; }
+      .cta-buttons { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <div class="logo-mark">G</div>
+        GARO ENGINEER CAMP
+      </a>
+      <a href="#apply" class="header-cta">応募する</a>
+    </div>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-grid"></div>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge reveal">
+          <span class="hero-badge-dot"></span>
+          2025年5月開催 — 参加者募集中
+        </div>
+        <h1 class="hero-title reveal reveal-delay-1">
+          AIと一緒に、<br><span class="gradient-text">アプリを作ろう。</span>
+        </h1>
+        <p class="hero-title-en reveal reveal-delay-1">GARO ENGINEER CAMP 2025</p>
+        <p class="hero-desc reveal reveal-delay-2">
+          コードを書く時代から、AIに指示する時代へ。<br>
+          6週間で、あなたのアイデアがアプリになる。
+        </p>
+        <p class="hero-free reveal reveal-delay-2">
+          参加費 <span class="hero-free-label">完全無料</span>
+        </p>
+        <div class="hero-cta-group reveal reveal-delay-3">
+          <a href="#apply" class="btn-primary">
+            応募する
+            <span class="arrow">→</span>
+          </a>
+          <span class="hero-note">定員15名・応募締切 2025年4月末</span>
+        </div>
+        <div class="hero-stats reveal reveal-delay-4">
+          <div class="hero-stat">
+            <div class="hero-stat-value">6<span>週間</span></div>
+            <div class="hero-stat-label">キャンプ期間</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">12<span>回</span></div>
+            <div class="hero-stat-label">講義セッション</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">0<span>円</span></div>
+            <div class="hero-stat-label">参加費用</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TERMINAL DEMO ========== -->
+  <section class="terminal-section">
+    <div class="container">
+      <div class="terminal reveal" id="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">claude-code — ~/garo-sns-app</span>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+          <div class="terminal-line"><span class="terminal-prompt">$ </span><span class="terminal-command">claude</span></div>
+          <div class="terminal-line"><span class="terminal-comment"># Claude Code が起動しました</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="terminal-prompt">&gt; </span><span class="terminal-command">SNSアプリを作って。投稿一覧、プロフィール画面、</span></div>
+          <div class="terminal-line"><span class="terminal-command">&nbsp; いいね機能をつけてほしい。</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="terminal-output">✓ プロジェクト構成を作成しました</span></div>
+          <div class="terminal-line"><span class="terminal-output">✓ 投稿一覧画面を生成しました</span></div>
+          <div class="terminal-line"><span class="terminal-output">✓ プロフィール画面を生成しました</span></div>
+          <div class="terminal-line"><span class="terminal-output">✓ いいね機能を実装しました</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="terminal-comment"># これがバイブコーディング。</span></div>
+          <div class="terminal-line"><span class="terminal-comment"># コードを書くのではなく、AIに「何を作りたいか」を伝える。</span><span class="terminal-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHAT IS VIBE CODING ========== -->
+  <section class="section vibe-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">What is Vibe Coding</p>
+        <h2 class="section-title">「バイブコーディング」とは？</h2>
+        <p class="section-subtitle">
+          従来のプログラミング学習とは全く違う、AIと対話しながらアプリを作る新しい開発スタイル。
+        </p>
+      </div>
+      <div class="vibe-grid">
+        <div class="vibe-card vibe-card-bad reveal reveal-delay-1">
+          <span class="vibe-card-icon">📚</span>
+          <p class="vibe-card-label">Old Style</p>
+          <h3 class="vibe-card-title">従来のプログラミング学習</h3>
+          <p class="vibe-card-desc">
+            文法を暗記して、エラーと格闘して、何ヶ月もかけてようやく簡単なアプリが作れるようになる。挫折率が非常に高い。
+          </p>
+          <div class="vibe-card-code">
+            <span style="color:#ef4444;">// 何百行もコードを手書き...</span><br>
+            const handleSubmit = async (e) =&gt; {<br>
+            &nbsp;&nbsp;e.preventDefault();<br>
+            &nbsp;&nbsp;const res = await fetch('/api/...<br>
+            &nbsp;&nbsp;<span style="color:#ef4444;">// まだまだ続く...</span>
+          </div>
+        </div>
+        <div class="vibe-card vibe-card-good reveal reveal-delay-2">
+          <span class="vibe-card-icon">✨</span>
+          <p class="vibe-card-label">Vibe Coding</p>
+          <h3 class="vibe-card-title">AIに指示してアプリを作る</h3>
+          <p class="vibe-card-desc">
+            Claude Codeに「何を作りたいか」を日本語で伝えるだけ。AIがコードを生成し、あなたはアイデアと設計に集中できる。
+          </p>
+          <div class="vibe-card-code">
+            <span style="color:var(--accent-cyan);">&gt;</span> 投稿カードコンポーネントを作って。<br>
+            &nbsp;&nbsp;ユーザーアイコン、ユーザー名、<br>
+            &nbsp;&nbsp;投稿テキスト、いいねボタンを含む。<br>
+            <br>
+            <span style="color:#28c840;">✓ PostCard.tsx を作成しました</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== OUTCOMES ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">What You'll Achieve</p>
+        <h2 class="section-title">6週間で得られるもの</h2>
+        <p class="section-subtitle">
+          未経験からスタートしても、キャンプ終了時にはアプリ開発者としてのスキルが身につきます。
+        </p>
+      </div>
+      <div class="outcomes-grid">
+        <div class="outcome-card reveal reveal-delay-1">
+          <div class="outcome-number">01</div>
+          <h3 class="outcome-title">SNSアプリを完成</h3>
+          <p class="outcome-desc">
+            認証・投稿・いいね・コメント・フォロー機能を備えた本格的なSNSアプリを、全員が完成させます。
+          </p>
+        </div>
+        <div class="outcome-card reveal reveal-delay-2">
+          <div class="outcome-number">02</div>
+          <h3 class="outcome-title">オリジナルアプリ制作</h3>
+          <p class="outcome-desc">
+            自分だけのアイデアをアプリにする。企画から設計、開発、プレゼンテーションまでを一人でやり切ります。
+          </p>
+        </div>
+        <div class="outcome-card reveal reveal-delay-3">
+          <div class="outcome-number">03</div>
+          <h3 class="outcome-title">実機デプロイ</h3>
+          <p class="outcome-desc">
+            Xcodeを使って自分のiPhoneにアプリをインストール。「自分が作ったアプリが動く」体験を手に入れます。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MID CTA ========== -->
+  <div class="mid-cta reveal">
+    <p class="mid-cta-text">プログラミング未経験でも大丈夫。<br><span class="gradient-text">AIがあなたの開発パートナーになります。</span></p>
+    <a href="#apply" class="btn-primary">
+      応募する
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ========== EVENT FLOW ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Event Flow</p>
+        <h2 class="section-title">キャンプの流れ</h2>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-card reveal reveal-delay-1">
+          <p class="flow-step">Step 01</p>
+          <span class="flow-icon">📖</span>
+          <h3 class="flow-title">インプット</h3>
+          <p class="flow-desc">毎週土日の講義で、アプリ開発の概念と<br>Claude Codeの使い方を学ぶ</p>
+        </div>
+        <div class="flow-card reveal reveal-delay-2">
+          <p class="flow-step">Step 02</p>
+          <span class="flow-icon">⌨️</span>
+          <h3 class="flow-title">プラクティス</h3>
+          <p class="flow-desc">ハンズオンで実際にアプリを作りながら手を動かして覚える</p>
+        </div>
+        <div class="flow-card reveal reveal-delay-3">
+          <p class="flow-step">Step 03</p>
+          <span class="flow-icon">🚀</span>
+          <h3 class="flow-title">アウトプット</h3>
+          <p class="flow-desc">課題を通じてGitHubにコードを提出。メンターがレビュー</p>
+        </div>
+        <div class="flow-card reveal reveal-delay-4">
+          <p class="flow-step">Step 04</p>
+          <span class="flow-icon">💬</span>
+          <h3 class="flow-title">フィードバック</h3>
+          <p class="flow-desc">メンターからの丁寧なレビューで着実にスキルアップ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CURRICULUM ========== -->
+  <section class="section curriculum-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Curriculum</p>
+        <h2 class="section-title">6週間のカリキュラム</h2>
+        <p class="section-subtitle">
+          前半4週間で全員が同じSNSアプリを完成。後半2週間で自分だけのアプリを制作します。
+        </p>
+      </div>
+      <div class="curriculum-timeline">
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W1</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 1 — セットアップ & 基礎</p>
+            <h3 class="curriculum-title">Git / Claude Code 入門 & SNSアプリ開発スタート</h3>
+            <p class="curriculum-desc">
+              環境構築の確認、Gitの基本操作を一通り体験。Claude Codeの基本を覚え、SNSアプリの最初のUIを生成します。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">Git / GitHub</span>
+              <span class="curriculum-tag">Claude Code</span>
+              <span class="curriculum-tag">Expo</span>
+              <span class="curriculum-tag">UI生成</span>
+            </div>
+          </div>
+        </div>
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W2</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 2 — UIの仕組みを理解する</p>
+            <h3 class="curriculum-title">コンポーネント・状態管理 & 画面遷移</h3>
+            <p class="curriculum-desc">
+              コンポーネント、Props、Stateの概念を学び、タブナビゲーションで3画面を接続。投稿リストの追加・削除を実装します。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">Component</span>
+              <span class="curriculum-tag">State</span>
+              <span class="curriculum-tag">Navigation</span>
+              <span class="curriculum-tag">FlatList</span>
+            </div>
+          </div>
+        </div>
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W3</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 3 — バックエンドの仕組み</p>
+            <h3 class="curriculum-title">Firebase Authentication & Firestore CRUD</h3>
+            <p class="curriculum-desc">
+              認証の仕組みを理解しログイン機能を実装。データベースの概念を学び、投稿データの永続化を実現します。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">Firebase Auth</span>
+              <span class="curriculum-tag">Firestore</span>
+              <span class="curriculum-tag">CRUD</span>
+              <span class="curriculum-tag">CLAUDE.md</span>
+            </div>
+          </div>
+        </div>
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W4</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 4 — SNSアプリ完成 & 実機デプロイ</p>
+            <h3 class="curriculum-title">Storage・ソーシャル機能 → Xcode で実機インストール</h3>
+            <p class="curriculum-desc">
+              画像アップロード、いいね・コメント・フォロー機能を実装してSNSアプリを完成。Xcodeで自分のiPhoneにインストールします。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">Firebase Storage</span>
+              <span class="curriculum-tag">Social Features</span>
+              <span class="curriculum-tag">Xcode</span>
+              <span class="curriculum-tag">Deploy</span>
+            </div>
+          </div>
+        </div>
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W5</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 5 — 自主制作スタート</p>
+            <h3 class="curriculum-title">企画発表 & オリジナルアプリの開発開始</h3>
+            <p class="curriculum-desc">
+              自分だけのアプリを企画・設計。企画発表でメンターからフィードバックを受け、Claude Codeで開発を進めます。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">企画書</span>
+              <span class="curriculum-tag">設計</span>
+              <span class="curriculum-tag">自主開発</span>
+            </div>
+          </div>
+        </div>
+        <div class="curriculum-item reveal">
+          <div class="curriculum-marker">W6</div>
+          <div class="curriculum-body">
+            <p class="curriculum-week">Week 6 — 仕上げ & 最終プレゼン</p>
+            <h3 class="curriculum-title">開発追い込み → 最終プレゼンテーション</h3>
+            <p class="curriculum-desc">
+              アプリを仕上げ、実機にデプロイ。最終プレゼンテーションでデモとともに成果を発表します。修了証授与。
+            </p>
+            <div class="curriculum-tags">
+              <span class="curriculum-tag">プレゼン</span>
+              <span class="curriculum-tag">デモ</span>
+              <span class="curriculum-tag">修了証</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SKILLS ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Skills & Tools</p>
+        <h2 class="section-title">キャンプで身につくスキル</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal reveal-delay-1">
+          <span class="skill-icon">🤖</span>
+          <h3 class="skill-name">Claude Code</h3>
+          <p class="skill-desc">AIへの指示出し・プロンプト設計</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-2">
+          <span class="skill-icon">📱</span>
+          <h3 class="skill-name">React Native</h3>
+          <p class="skill-desc">モバイルアプリ開発フレームワーク</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-3">
+          <span class="skill-icon">🔥</span>
+          <h3 class="skill-name">Firebase</h3>
+          <p class="skill-desc">認証・DB・ストレージ</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-4">
+          <span class="skill-icon">🔀</span>
+          <h3 class="skill-name">Git / GitHub</h3>
+          <p class="skill-desc">バージョン管理・チーム開発</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-1">
+          <span class="skill-icon">🔧</span>
+          <h3 class="skill-name">Xcode</h3>
+          <p class="skill-desc">実機デプロイ・ビルド</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-2">
+          <span class="skill-icon">🎨</span>
+          <h3 class="skill-name">UI/UX設計</h3>
+          <p class="skill-desc">画面構成・データ設計</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-3">
+          <span class="skill-icon">📐</span>
+          <h3 class="skill-name">TypeScript</h3>
+          <p class="skill-desc">コードの読み解き・理解</p>
+        </div>
+        <div class="skill-card reveal reveal-delay-4">
+          <span class="skill-icon">🎤</span>
+          <h3 class="skill-name">プレゼン力</h3>
+          <p class="skill-desc">企画・発表・デモ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TARGET ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Who Should Apply</p>
+        <h2 class="section-title">こんな人におすすめ</h2>
+      </div>
+      <div class="target-grid">
+        <div class="target-item reveal reveal-delay-1">
+          <div class="target-check">✓</div>
+          <p class="target-text">プログラミングは未経験だけど、アプリを作ってみたい</p>
+        </div>
+        <div class="target-item reveal reveal-delay-2">
+          <div class="target-check">✓</div>
+          <p class="target-text">AIを使った最先端の開発手法に興味がある</p>
+        </div>
+        <div class="target-item reveal reveal-delay-3">
+          <div class="target-check">✓</div>
+          <p class="target-text">エンジニアのキャリアに興味がある</p>
+        </div>
+        <div class="target-item reveal reveal-delay-4">
+          <div class="target-check">✓</div>
+          <p class="target-text">独学で挫折した経験があるけど、もう一度チャレンジしたい</p>
+        </div>
+        <div class="target-item reveal reveal-delay-1">
+          <div class="target-check">✓</div>
+          <p class="target-text">自分のアイデアをカタチにしたい</p>
+        </div>
+        <div class="target-item reveal reveal-delay-2">
+          <div class="target-check">✓</div>
+          <p class="target-text">短期間で集中して成長したい</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== OVERVIEW ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Overview</p>
+        <h2 class="section-title">開催概要</h2>
+      </div>
+      <div class="overview-table reveal">
+        <div class="overview-row">
+          <div class="overview-label">期間</div>
+          <div class="overview-value">2025年5月〜6月（6週間）</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">頻度</div>
+          <div class="overview-value">毎週 土曜・日曜 各2時間（全12回）</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">場所</div>
+          <div class="overview-value">オンライン（Zoom）</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">参加費</div>
+          <div class="overview-value"><strong>完全無料</strong></div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">定員</div>
+          <div class="overview-value">最大15名</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">必要なもの</div>
+          <div class="overview-value">Mac（macOS最新版推奨）・Wi-Fi環境</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">対象</div>
+          <div class="overview-value">プログラミング未経験〜初学者</div>
+        </div>
+        <div class="overview-row">
+          <div class="overview-label">サポート</div>
+          <div class="overview-value">Slackでいつでもメンターに質問OK</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SELECTION FLOW & PERKS & NOTES ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Selection Flow</p>
+        <h2 class="section-title">選考フロー</h2>
+      </div>
+      <div class="selection-flow reveal">
+        <div class="selection-step">
+          <p class="selection-step-num">Step 01</p>
+          <p class="selection-step-title">エントリー</p>
+          <p class="selection-step-note">応募フォームより送信</p>
+        </div>
+        <span class="selection-arrow">▶</span>
+        <div class="selection-step">
+          <p class="selection-step-num">Step 02</p>
+          <p class="selection-step-title">書類選考</p>
+          <p class="selection-step-note">※通過後、簡単なテストあり</p>
+        </div>
+        <span class="selection-arrow">▶</span>
+        <div class="selection-step">
+          <p class="selection-step-num">Step 03</p>
+          <p class="selection-step-title">面談</p>
+          <p class="selection-step-note">遠方はオンライン対応可</p>
+        </div>
+        <span class="selection-arrow">▶</span>
+        <div class="selection-step">
+          <p class="selection-step-num">Step 04</p>
+          <p class="selection-step-title">参加権獲得</p>
+          <p class="selection-step-note">キャンプへの参加が確定</p>
+        </div>
+      </div>
+
+      <div class="section-header reveal" style="margin-bottom: 40px;">
+        <h3 class="section-title" style="font-size: clamp(20px, 3vw, 28px);">サポート体制</h3>
+      </div>
+      <div class="perks-grid reveal" style="grid-template-columns: 1fr; max-width: 480px;">
+        <div class="perk-card">
+          <span class="perk-icon">🏢</span>
+          <h4 class="perk-title">平日オフィスで直接質問OK</h4>
+          <p class="perk-desc">キャンプ期間中、平日にオフィスへお越しいただければ<br>メンターに直接質問・相談ができます</p>
+        </div>
+      </div>
+
+      <div class="notes-box reveal">
+        <p class="notes-title">備考</p>
+        <ul class="notes-list">
+          <li>キャンプ参加にあたり、機密保持誓約書を結んで頂きます。</li>
+          <li>キャンプ中にかかる一切の費用の支給は致しません。</li>
+          <li>キャンプ参加による報酬はありません。</li>
+          <li>キャンプ中は当社規定を遵守し、当社の指示に従って頂きます。</li>
+          <li>ご提出いただいた個人情報はキャンプへの参加選考・採用選考にのみ利用し、その他の目的には一切使用することはありません。</li>
+          <li>お送りいただいた応募書類は、返却致しませんのでご了承ください。選考終了後、責任を持ってこちらで破棄致します。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RECRUITMENT CONDITIONS ========== -->
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">After the Camp</p>
+        <h2 class="section-title">採用後の条件</h2>
+        <p class="section-subtitle">
+          キャンプでの成果を総合的に評価し、優秀な方には採用のご案内をいたします。
+        </p>
+      </div>
+      <div class="recruit-grid">
+        <div class="recruit-card recruit-card-student reveal reveal-delay-1">
+          <span class="recruit-badge">For Students</span>
+          <h3 class="recruit-title">インターン採用</h3>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">時給</span>
+            <span class="recruit-detail-value"><strong>1,500</strong>円</span>
+          </div>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">シフト</span>
+            <span class="recruit-detail-value">週3日〜5日、1日5〜8時間からOK</span>
+          </div>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">待遇</span>
+            <span class="recruit-detail-value">交通費全額支給</span>
+          </div>
+          <a href="#" class="recruit-cta">
+            インターンに応募する
+            <span>→</span>
+          </a>
+        </div>
+        <div class="recruit-card recruit-card-pro reveal reveal-delay-2">
+          <span class="recruit-badge">For Professionals</span>
+          <h3 class="recruit-title">正社員・契約社員採用</h3>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">雇用形態</span>
+            <span class="recruit-detail-value">正社員 / 契約社員</span>
+          </div>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">勤務</span>
+            <span class="recruit-detail-value">フルタイム（応相談）</span>
+          </div>
+          <div class="recruit-detail">
+            <span class="recruit-detail-label">待遇</span>
+            <span class="recruit-detail-value">各種社会保険完備・交通費支給</span>
+          </div>
+          <a href="#" class="recruit-cta">
+            正社員・契約社員に応募する
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAQ ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-title">よくある質問</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            本当に完全無料ですか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">はい、参加費は一切かかりません。教材費・講義費すべて無料です。ただし、Macの用意とインターネット環境はご自身でご準備ください。</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            プログラミング完全未経験でも大丈夫ですか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">はい、むしろ未経験者を対象としたキャンプです。Claude Codeを使うことで、コードの書き方を暗記する必要はありません。「何を作りたいか」を考え、AIに伝える力を身につけます。</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Windowsでも参加できますか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">申し訳ありませんが、Xcodeでの実機デプロイを行うためMacが必須です。MacBook Air以上のスペックがあれば問題ありません。</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            仕事や学校と両立できますか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">講義は毎週土日の各2時間です。平日は宿題（1〜2時間程度）に取り組んでいただきます。社会人や学生の方でも無理なく参加できるスケジュールです。</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Claude Codeとは何ですか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">Anthropic社が提供するAI開発ツールです。ターミナル上でAIに日本語で指示を出すと、AIがコードを生成・修正してくれます。「バイブコーディング」と呼ばれる新しい開発スタイルの中心ツールです。</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            キャンプ終了後のキャリアサポートはありますか？
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer">
+            <p class="faq-answer-text">希望者には、キャンプ終了後にGARO株式会社での採用面談の機会を提供しています。キャンプでの成果や意欲を総合的に評価します。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CTA ========== -->
+  <section class="section cta-section" id="apply">
+    <div class="container">
+      <div class="cta-box reveal">
+        <p class="section-label">Apply Now</p>
+        <h2 class="cta-title">
+          <span class="gradient-text">あなたのアイデア</span>を、<br>アプリにしよう。
+        </h2>
+        <p class="cta-desc">
+          6週間後、あなたの手には自分だけのアプリが。<br>
+          まずは一歩踏み出してみませんか？
+        </p>
+        <div class="cta-buttons">
+          <a href="#" class="btn-primary btn-student">
+            インターンに応募する
+            <span class="arrow">→</span>
+          </a>
+          <a href="#" class="btn-primary btn-pro">
+            正社員・契約社員に応募する
+            <span class="arrow">→</span>
+          </a>
+        </div>
+        <p class="cta-deadline">応募締切：2025年4月末 ｜ 定員15名に達し次第終了</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-logo">GARO ENGINEER CAMP</p>
+      <p class="footer-copy">&copy; 2025 GARO Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Header scroll effect
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Terminal animation
+    const terminalBody = document.getElementById('terminal-body');
+    const terminalLines = terminalBody ? terminalBody.querySelectorAll('.terminal-line') : [];
+
+    const terminalObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          terminalLines.forEach((line, i) => {
+            setTimeout(() => {
+              line.style.animationDelay = `${i * 0.15}s`;
+              line.classList.add('visible');
+            }, i * 150);
+          });
+          terminalObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    if (terminalBody) {
+      terminalObserver.observe(terminalBody.closest('.terminal'));
+    }
+
+    // FAQ toggle
+    function toggleFaq(button) {
+      const item = button.parentElement;
+      const isOpen = item.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+
+      // Toggle current
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
